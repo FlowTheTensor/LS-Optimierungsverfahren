@@ -649,18 +649,19 @@ function bildLandschaft(r, id) {
 // =============================================================================
 // Thema 1: Überblick
 // =============================================================================
+// zwei Reihen mit je drei gleich großen Feldern
 const UEB_FELDER = [
-  { x: 24, y: 84, w: 376, h: 470, titel: "Gradient · Richtung", ziel: "gradient" },
-  { x: 416, y: 84, w: 376, h: 470, titel: "Lernrate · Schrittweite", ziel: "lernrate" },
-  { x: 808, y: 84, w: 376, h: 470, titel: "Jacobi-Matrix · Verzerrung", ziel: "jacobi" },
-  { x: 1200, y: 84, w: 376, h: 470, titel: "Hesse-Matrix · Krümmung", ziel: "hesse" },
-  { x: 24, y: 570, w: 768, h: 314, titel: "Newton-Verfahren · mit der Krümmung zum Minimum", ziel: "newton" },
-  { x: 808, y: 570, w: 768, h: 314, titel: "Anwendung: Kettenregel im neuronalen Netz", ziel: "jacobi" },
-];
+  ["Gradient · Richtung", "gradient"],
+  ["Lernrate · Schrittweite", "lernrate"],
+  ["Jacobi-Matrix · Verzerrung", "jacobi"],
+  ["Hesse-Matrix · Krümmung", "hesse"],
+  ["Newton-Verfahren · zum Scheitel springen", "newton"],
+  ["Anwendung: Kettenregel im neuronalen Netz", "jacobi"],
+].map(([titel, ziel], i) => ({ x: 24 + (i % 3) * 523, y: 84 + Math.floor(i / 3) * 408, w: 506, h: 392, titel, ziel }));
 
 function formelKopf(p, formel, abb, farbe) {
-  schreibe(formel, p.x + p.w / 2, p.y + 54, 15, FARBE.text, { mono: true, h: CENTER });
-  schreibe(abb, p.x + p.w / 2, p.y + 78, 13, farbe, { mono: true, h: CENTER });
+  schreibe(formel, p.x + p.w / 2, p.y + 52, 15, FARBE.text, { mono: true, h: CENTER });
+  schreibe(abb, p.x + p.w / 2, p.y + 74, 13, farbe, { mono: true, h: CENTER });
 }
 
 function zeichneUeberblick() {
@@ -685,20 +686,18 @@ function zeichneUeberblick() {
 
 function uebGradient(p) {
   formelKopf(p, "∇f = [ ∂f/∂x₁ , … , ∂f/∂xₙ ]ᵀ", "f: n Eingänge → 1 Zahl", FARBE.senf);
-  bildSchuessel({ x: p.x + 12, y: p.y + 96, w: p.w - 24, h: 236 }, 0.6);
-  const w = richtungsWinkel();
-  bildSchuesselKarte({ x: p.x + 18, y: p.y + 342, w: 114, h: 114 }, w, false);
+  bildSchuessel({ x: p.x + 8, y: p.y + 92, w: 316, h: 284 }, 0.6);
+  bildSchuesselKarte({ x: p.x + 340, y: p.y + 96, w: 148, h: 148 }, richtungsWinkel(), false);
   const g = SCHUESSEL.g(...gradPunkt);
-  const tx = p.x + 148;
-  schreibe(`|∇f| = ${zahl(Math.hypot(...g), 2)}`, tx, p.y + 356, 14, FARBE.senf, { mono: true, fett: true });
-  schreibe("orange: steilster Anstieg", tx, p.y + 384, 13, FARBE.senf);
-  schreibe("grün: Gegenrichtung,", tx, p.y + 412, 13, FARBE.gruen);
-  schreibe("dorthin geht der Lernschritt", tx, p.y + 430, 13, FARBE.gruen);
+  const tx = p.x + 340;
+  schreibe(`|∇f| = ${zahl(Math.hypot(...g), 2)}`, tx, p.y + 266, 14, FARBE.senf, { mono: true, fett: true });
+  const ty = schreibeAbsatz("orange: steilster Anstieg", tx, p.y + 284, 152, 13, FARBE.senf);
+  schreibeAbsatz("grün: Gegenrichtung, dorthin geht der Lernschritt", tx, ty + 5, 152, 13, FARBE.gruen);
 }
 
 function uebLernrate(p) {
   formelKopf(p, "w ← w − η · Steigung", "η = Lernrate", FARBE.grau);
-  const r = { x: p.x + 28, y: p.y + 106, w: p.w - 48, h: 236 };
+  const r = { x: p.x + 28, y: p.y + 100, w: p.w - 52, h: 188 };
   const e = ebene(r, KURVE.x, KURVE.y);
   pfeil(r.x, r.y + r.h, r.x, r.y - 6, FARBE.text, 1.6, 9);
   pfeil(r.x, r.y + r.h, r.x + r.w + 6, r.y + r.h, FARBE.text, 1.6, 9);
@@ -727,12 +726,12 @@ function uebLernrate(p) {
   ausschnittEnde();
   const urteil = ["bleibt im lokalen Minimum", "findet das tiefste Tal", "springt hin und her"];
   UEB_LERN.forEach((lauf, i) => {
-    const y = p.y + 384 + i * 26;
+    const y = p.y + 326 + i * 23;
     noStroke();
     fill(...FARBE[lauf.farbe]);
-    circle(p.x + 32, y, 11);
-    schreibe(`η ${lauf.name}:`, p.x + 46, y, 13.5, FARBE[lauf.farbe], { fett: true });
-    schreibe(urteil[i], p.x + 142, y, 13.5, FARBE.text);
+    circle(p.x + 92, y, 11);
+    schreibe(`η ${lauf.name}:`, p.x + 106, y, 13.5, FARBE[lauf.farbe], { fett: true });
+    schreibe(urteil[i], p.x + 206, y, 13.5, FARBE.text);
   });
 }
 
@@ -741,54 +740,56 @@ function uebJacobi(p) {
   const jp = [0.5, 0.4];
   const rad = 0.5;
   const verzerrt = weich(begrenzen((zeit % 8) / 2.5, 0, 1)); // Gitter wird alle 8 s neu verzerrt
-  bildEingang({ x: p.x + 18, y: p.y + 100, w: 146, h: 146 }, jp, rad);
-  pfeil(p.x + 170, p.y + 173, p.x + 206, p.y + 173, FARBE.text, 2.2, 10);
-  schreibe("F", p.x + 187, p.y + 157, 15, FARBE.text, { mono: true, h: CENTER, fett: true });
-  bildAusgang({ x: p.x + 212, y: p.y + 100, w: 146, h: 146 }, jp, rad, false, verzerrt);
-  bildAusgang({ x: p.x + 212, y: p.y + 258, w: 146, h: 146 }, jp, rad, true, verzerrt);
-  schreibe("Lupe", p.x + 218, p.y + 268, 11.5, FARBE.grau);
-  schreibe("J =", p.x + 18, p.y + 322, 15, FARBE.text, { mono: true });
-  zeichneMatrix(ABBILDUNG.J(...jp), p.x + 52, p.y + 292, 58, 30, 14, FARBE.blau);
-  schreibe("orange: Kreis nach der Abbildung", p.x + 18, p.y + 426, 13, FARBE.senf);
-  schreibe("blau: Näherung nur mit J", p.x + 18, p.y + 448, 13, FARBE.blau);
+  const d = 142;
+  const y = p.y + 98;
+  bildEingang({ x: p.x + 14, y, w: d, h: d }, jp, rad);
+  pfeil(p.x + 161, y + d / 2, p.x + 191, y + d / 2, FARBE.text, 2.2, 10);
+  schreibe("F", p.x + 174, y + d / 2 - 16, 15, FARBE.text, { mono: true, h: CENTER, fett: true });
+  bildAusgang({ x: p.x + 196, y, w: d, h: d }, jp, rad, false, verzerrt);
+  bildAusgang({ x: p.x + 350, y, w: d, h: d }, jp, rad, true, verzerrt);
+  schreibe("Eingang", p.x + 14 + d / 2, y + d + 14, 13, FARBE.grau, { h: CENTER });
+  schreibe("Ausgang", p.x + 196 + d / 2, y + d + 14, 13, FARBE.grau, { h: CENTER });
+  schreibe("Lupe", p.x + 350 + d / 2, y + d + 14, 13, FARBE.grau, { h: CENTER });
+  schreibe("J =", p.x + 24, p.y + 323, 15, FARBE.text, { mono: true });
+  zeichneMatrix(ABBILDUNG.J(...jp), p.x + 58, p.y + 293, 62, 30, 14, FARBE.blau);
+  schreibe("orange: Kreis nach der Abbildung", p.x + 214, p.y + 311, 13.5, FARBE.senf);
+  schreibe("blau: Näherung nur mit J", p.x + 214, p.y + 335, 13.5, FARBE.blau);
 }
 
 function uebHesse(p) {
   formelKopf(p, "H = [ ∂²f/∂xᵢ∂xⱼ ]   (n × n)", "f: n Eingänge → 1 Zahl", VIOLETT);
   const hp = hesseBahn();
-  bildWelle({ x: p.x + 6, y: p.y + 118, w: p.w - 12, h: 240 }, 0.45, hp, false);
+  bildWelle({ x: p.x + 6, y: p.y + 98, w: p.w - 12, h: 206 }, 0.45, hp, false);
   const H = WELLE.h(...hp);
   const ew = eigen2(H).werte;
-  schreibe("H =", p.x + 18, p.y + 402, 15, FARBE.text, { mono: true });
-  zeichneMatrix(H, p.x + 52, p.y + 374, 58, 28, 14, VIOLETT);
-  balkenEigenwerte(p.x + 194, p.y + 380, 70, ew, 16);
-  schreibe("rot: bergab", p.x + 278, p.y + 390, 12.5, FARBE.akzent);
-  schreibe("blau: bergauf", p.x + 278, p.y + 414, 12.5, FARBE.blau);
-  schreibe(`λ₁ = ${zahl(ew[0], 2)}  λ₂ = ${zahl(ew[1], 2)}`, p.x + 18, p.y + 450, 12.5, FARBE.text, { mono: true });
-  schreibe(`hier: ${ART_TEXT[kruemmungsArt(ew)][0]}`, p.x + 278, p.y + 450, 14, FARBE.text, { fett: true });
+  schreibe("H =", p.x + 18, p.y + 346, 15, FARBE.text, { mono: true });
+  zeichneMatrix(H, p.x + 52, p.y + 318, 58, 28, 14, VIOLETT);
+  balkenEigenwerte(p.x + 190, p.y + 324, 70, ew, 16);
+  schreibe("rot: bergab", p.x + 274, p.y + 334, 13, FARBE.akzent);
+  schreibe("blau: bergauf", p.x + 274, p.y + 358, 13, FARBE.blau);
+  schreibe(`λ₁ = ${zahl(ew[0], 2)}`, p.x + 382, p.y + 322, 13, FARBE.text, { mono: true });
+  schreibe(`λ₂ = ${zahl(ew[1], 2)}`, p.x + 382, p.y + 344, 13, FARBE.text, { mono: true });
+  schreibe(`hier: ${ART_TEXT[kruemmungsArt(ew)][0]}`, p.x + 382, p.y + 368, 14, FARBE.text, { fett: true });
 }
 
 function uebNewton(p) {
   const s = newtonStand(NEWTON_KURVEN.schief, UEB_NEWTON, (zeit * 0.28) % (UEB_NEWTON.n + 0.8));
-  bildNewton({ x: p.x + 56, y: p.y + 54, w: 420, h: 222 }, s);
-  const tx = p.x + 506;
-  schreibe("w ← w − H⁻¹·∇f", tx, p.y + 66, 17, VIOLETT, { mono: true, fett: true });
-  schreibe(s.fertig ? "am Minimum ✓" : `Schritt ${s.k + 1}`, tx, p.y + 98, 16, s.fertig ? FARBE.gruen : FARBE.text, { fett: true });
-  let ty = p.y + 122;
-  ["1  Parabel anlegen", "2  Zum Scheitel springen", "3  Zurück auf die Kurve"].forEach((z, i) => {
-    schreibe(z, tx, ty + 8, 14.5, s.phase === i ? VIOLETT : FARBE.grau, { fett: s.phase === i });
-    ty += 28;
+  schreibe("w ← w − H⁻¹·∇f", p.x + 52, p.y + 54, 16, VIOLETT, { mono: true, fett: true });
+  schreibe(s.fertig ? "am Minimum ✓" : `Schritt ${s.k + 1}`, p.x + p.w - 24, p.y + 54, 15, s.fertig ? FARBE.gruen : FARBE.text, { fett: true, h: RIGHT });
+  bildNewton({ x: p.x + 52, y: p.y + 86, w: 420, h: 188 }, s);
+  ["1 Parabel anlegen", "2 Zum Scheitel", "3 Zurück zur Kurve"].forEach((z, i) => {
+    schreibe(z, p.x + 20 + i * 166, p.y + 322, 14, s.phase === i ? VIOLETT : FARBE.grau, { fett: s.phase === i });
   });
-  schreibeAbsatz("Keine Lernrate nötig und wenige Schritte. Dafür braucht jeder Schritt die Hesse-Matrix, das ist bei großen Netzen zu teuer.", tx, ty + 8, 244, 13, FARBE.grau);
+  schreibeAbsatz("Keine Lernrate nötig und wenige Schritte. Aber jeder Schritt braucht die Hesse-Matrix: bei großen Netzen zu teuer.", p.x + 20, p.y + 342, p.w - 40, 13, FARBE.grau);
 }
 
 function uebNetz(p) {
   const n = ueberblickNetz();
   const ph = (zeit / 5) % 1;
-  zeichneNetzbild({ x: p.x + 14, y: p.y + 48, w: 350, h: 190 }, n, ph, false);
-  schreibe(ph < 0.48 ? "vorwärts: rechnen" : "rückwärts: Ableitungen malnehmen", p.x + 189, p.y + 262, 14, ph < 0.48 ? FARBE.text : FARBE.senf, { h: CENTER, fett: true });
-  zeichneKettenregel(p.x + 374, p.y + 92, 27, n, false);
-  schreibeAbsatz("Jede Schicht hat ihre eigene Jacobi-Matrix. Backpropagation nimmt sie von hinten nach vorne miteinander mal.", p.x + 380, p.y + 222, 368, 13.5, FARBE.grau);
+  zeichneNetzbild({ x: p.x + 48, y: p.y + 44, w: 410, h: 162 }, n, ph, false);
+  schreibe(ph < 0.48 ? "vorwärts: rechnen" : "rückwärts: Ableitungen malnehmen", p.x + p.w / 2, p.y + 222, 14, ph < 0.48 ? FARBE.text : FARBE.senf, { h: CENTER, fett: true });
+  zeichneKettenregel(p.x + 74, p.y + 246, 25, n, false);
+  schreibe("Backpropagation nimmt die Jacobi-Matrizen von hinten nach vorne mal.", p.x + p.w / 2, p.y + 368, 13, FARBE.grau, { h: CENTER });
 }
 
 function ueberblickNetz() {
