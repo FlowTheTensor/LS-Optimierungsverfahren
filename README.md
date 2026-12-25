@@ -4,8 +4,7 @@ Wie findet ein neuronales Netz seine Gewichte? Diese Lernsituation zeigt es als 
 
 Erstellt für den Unterricht an der Jakob-Preh-Schule ([bsnes.de](https://www.bsnes.de)) im Fach Konzepte der KI (KoKI).
 
-**Live-Version:** [Hier direkt anschauen](https://flowthetensor.github.io/LS-Optimierungsverfahren/) (sobald GitHub Pages aktiviert ist)
-
+**Live-Version:** [Hier direkt anschauen](https://flowthetensor.github.io/LS-Optimierungsverfahren/)
 ---
 
 ## Die sieben Themen
